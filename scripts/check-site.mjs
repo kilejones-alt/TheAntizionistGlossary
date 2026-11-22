@@ -12,6 +12,14 @@ for (const name of pages) {
   if (!/name=["']referrer["']\s+content=["']no-referrer["']/i.test(html) &&
       !/content=["']no-referrer["']\s+name=["']referrer["']/i.test(html)) failures.push(`${name}: missing referrer policy`);
 
+  if (/<body\b[^>]*\bentry-page\b/i.test(html)) {
+    const article = html.match(/<article\b[^>]*\bentry-main\b[^>]*>([\s\S]*?)<\/article>/i)?.[1] || '';
+    const text = article.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (text.length < 100) failures.push(`${name}: empty entry article`);
+    const figure = html.match(/<figure\b[^>]*\bentry-image-blended\b[^>]*>([\s\S]*?)<\/figure>/i)?.[1] || '';
+    if (!/<img\b[^>]*\bsrc=["'][^"']+["']/i.test(figure)) failures.push(`${name}: missing blended entry image`);
+  }
+
   for (const [, attribute, value] of html.matchAll(/\b(href|src)=["']([^"']+)["']/gi)) {
     if (/^(?:#|[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) continue;
     const path = decodeURIComponent(value.split(/[?#]/, 1)[0]).replace(/^\/TheAntizionistGlossary\//, '');

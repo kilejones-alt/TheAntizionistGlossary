@@ -182,7 +182,7 @@
     trigger.type = 'button';
     trigger.textContent = hebrew ? 'קורא' : 'Reader';
     trigger.setAttribute('aria-expanded', 'false');
-    page.body.append(trigger);
+    (page.querySelector('main') || page.body).append(trigger);
     trigger.addEventListener('click', async () => {
       trigger.disabled = true;
       try {

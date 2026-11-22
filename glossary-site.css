@@ -35,6 +35,7 @@ html body .entry-side a { overflow-wrap: anywhere; }
   html body :is(main, header, footer) :is(h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, blockquote, label, a, button, summary):hover:not(:has(:is(h1, h2, h3, h4, h5, h6, p, li, a, button):hover)) {
     translate: var(--glossary-lift) !important;
     text-shadow: 0 0 11px var(--glossary-glow) !important;
+    filter: brightness(1.18) !important;
   }
   /* Move wrapped inline links without changing where their words break. */
   html body :is(p, li, figcaption) a:hover {
@@ -80,6 +81,20 @@ html[dir="rtl"] body .az-progress > i { transform-origin: right; }
 html body .az-dock { background: #14171d; backdrop-filter: none; }
 html body .az-dock :is(button, select):disabled { opacity: .5; cursor: default; }
 html body .is-reader-highlight { outline: 1px solid #aebfdb66; outline-offset: 6px; }
+
+/* Keep Reader at the end of the article, after the text and sources. */
+html body:is(.entry-page, .introduction-page) .az-reader-toggle.az-reader-toggle {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: max-content !important;
+  height: auto !important;
+  min-height: 44px !important;
+  margin-block: 36px 18px !important;
+  margin-inline-start: auto !important;
+  margin-inline-end: 0 !important;
+  padding: 9px 15px !important;
+}
 
 @media (min-width: 761px) {
   html body header.gallery-topbar nav.site-nav > button.nav-toggle { display: none !important; }

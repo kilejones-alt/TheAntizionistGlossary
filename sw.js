@@ -2,10 +2,10 @@
 // working while limiting their cache access to this site's own resources.
 const scope = new URL(self.registration.scope);
 const prefix = `antizionist-glossary:${scope.pathname}:`;
-const cacheName = `${prefix}287`;
+const cacheName = `${prefix}288`;
 const core = new Set([
   'index.html', 'glossary.html', 'styles.css?v=286', 'home.css?v=286',
-  'enhance.css?v=286', 'glossary-site.css?v=287', 'glossary-site.js?v=287',
+  'enhance.css?v=286', 'glossary-site.css?v=288', 'glossary-site.js?v=288',
   'glossary-reader.js?v=287', 'inverted-world-logo-transparent-480.webp',
   'inverted-world-logo-transparent-720.webp', 'icon-192.png', 'manifest.webmanifest',
 ]);
