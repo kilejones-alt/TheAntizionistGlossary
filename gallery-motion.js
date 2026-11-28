@@ -230,6 +230,153 @@
     }
   }
 
+  /* ---------- Smooth, weighted scrolling (desktop) ---------- */
+  let smooth = null;
+  for (const panel of doc.querySelectorAll('.side-scroll, .nav-links')) panel.setAttribute('data-lenis-prevent', '');
+  if (finePointer) {
+    const script = doc.createElement('script');
+    script.src = 'vendor/lenis-1.3.4.min.js';
+    script.onload = () => {
+      if (typeof window.Lenis !== 'function') return;
+      smooth = new window.Lenis({ lerp: .085, wheelMultiplier: .95, anchors: { offset: -80 }, autoRaf: false });
+      root.classList.add('az-smooth');
+      smooth.on('scroll', () => { scrollY = smooth.scroll; });
+    };
+    doc.head.append(script);
+  }
+
+  /* ---------- Home: the globe turns and follows the light ---------- */
+  const globe = doc.querySelector('.home .globe-wrap');
+  if (globe && !globe.querySelector('.az-glint')) {
+    const glint = doc.createElement('span');
+    glint.className = 'az-glint';
+    glint.setAttribute('aria-hidden', 'true');
+    globe.append(glint);
+  }
+  function updateGlobe() {
+    if (!globe) return;
+    const nx = (pointer.x / viewW - .5), ny = (pointer.y / viewH - .5);
+    globe.style.setProperty('--tilt-x', `${(-ny * 14).toFixed(2)}deg`);
+    globe.style.setProperty('--tilt-y', `${(nx * 18).toFixed(2)}deg`);
+    globe.style.setProperty('--glint-x', `${(50 - nx * 60).toFixed(1)}%`);
+    globe.style.setProperty('--glint-y', `${(40 - ny * 50).toFixed(1)}%`);
+  }
+
+  /* ---------- A–Z gallery corridor ---------- */
+  const corridor = doc.querySelector('.az-corridor');
+  const toggle = doc.querySelector('.az-view-toggle');
+  const list = doc.querySelector('.az-list');
+  const alphabet = doc.querySelector('.alphabet');
+  const rtl = getComputedStyle(root).direction === 'rtl';
+  let corridorVelocity = 0, corridorSkew = 0, lastScrollLeft = 0;
+  if (corridor && toggle && list) {
+    toggle.hidden = false;
+    const setView = (view, remember = true) => {
+      const gallery = view === 'gallery';
+      corridor.hidden = !gallery;
+      list.hidden = gallery;
+      if (alphabet) alphabet.hidden = gallery;
+      for (const b of toggle.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+      root.classList.toggle('az-gallery-view', gallery);
+      if (gallery) {
+        corridor.querySelectorAll('li').forEach((li, i) => { li.style.setProperty('--d', `${i * 45}ms`); });
+        requestAnimationFrame(() => corridor.classList.add('is-open'));
+      } else corridor.classList.remove('is-open');
+      if (remember) try { localStorage.setItem('azGlossaryView', view); } catch {}
+    };
+    toggle.addEventListener('click', event => {
+      const button = event.target.closest('button[data-view]');
+      if (!button) return;
+      setView(button.dataset.view);
+      // Bring the chosen view into frame.
+      const target = button.dataset.view === 'gallery' ? toggle : null;
+      if (target) {
+        if (smooth) smooth.scrollTo(target, { offset: -90, duration: 1.4 });
+        else target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    // Typing a search returns to the index, where results are listed.
+    doc.querySelector('[data-term-search]')?.addEventListener('input', () => { if (!corridor.hidden) setView('index'); });
+    try { if (localStorage.getItem('azGlossaryView') === 'gallery') setView('gallery', false); } catch {}
+
+    // The wheel moves along the corridor; dragging pulls it with weight.
+    corridor.addEventListener('wheel', event => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const max = corridor.scrollWidth - corridor.clientWidth;
+      const pos = Math.abs(corridor.scrollLeft);
+      const forward = event.deltaY > 0;
+      if ((forward && pos >= max - 1) || (!forward && pos <= 0)) return;
+      event.preventDefault();
+      corridor.scrollLeft += rtl ? -event.deltaY : event.deltaY;
+    }, { passive: false });
+    let dragging = false, startX = 0, startLeft = 0, moved = 0, lastX = 0, lastT = 0, fling = 0;
+    corridor.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      dragging = true; moved = 0; fling = 0;
+      startX = lastX = event.clientX; startLeft = corridor.scrollLeft; lastT = performance.now();
+      corridor.classList.add('is-dragging');
+    });
+    addEventListener('pointermove', event => {
+      if (!dragging) return;
+      const dx = event.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      corridor.scrollLeft = startLeft - dx;
+      const now = performance.now();
+      fling = (event.clientX - lastX) / Math.max(1, now - lastT) * 16;
+      lastX = event.clientX; lastT = now;
+    });
+    addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      corridor.classList.remove('is-dragging');
+      const glide = () => {
+        if (Math.abs(fling) < .4) return;
+        corridor.scrollLeft -= fling;
+        fling *= .94;
+        requestAnimationFrame(glide);
+      };
+      requestAnimationFrame(glide);
+    });
+    // A drag is not a click.
+    corridor.addEventListener('click', event => { if (moved > 6) { event.preventDefault(); event.stopPropagation(); } }, true);
+  }
+  function updateCorridor() {
+    if (!corridor || corridor.hidden) return;
+    const left = corridor.scrollLeft;
+    corridorVelocity = lerp(corridorVelocity, left - lastScrollLeft, .2);
+    lastScrollLeft = left;
+    corridorSkew = lerp(corridorSkew, clamp(corridorVelocity * -.12, -7, 7), .15);
+    corridor.style.setProperty('--skew', `${corridorSkew.toFixed(2)}deg`);
+    // Each picture drifts inside its frame as it travels past: depth.
+    const mid = viewW / 2;
+    for (const frame of corridor.querySelectorAll('.az-corridor-frame')) {
+      const box = frame.getBoundingClientRect();
+      if (box.right < -200 || box.left > viewW + 200) continue;
+      const offset = clamp((box.left + box.width / 2 - mid) / viewW, -1, 1);
+      frame.style.setProperty('--shift', `${(offset * -12).toFixed(2)}%`);
+    }
+  }
+
+  /* ---------- Seamless page changes ---------- */
+  // Browsers that animate between pages themselves do it with view transitions
+  // (see the stylesheet). Elsewhere the page dims into space before leaving.
+  const nativeTransitions = 'onpagereveal' in window;
+  if (!nativeTransitions) {
+    doc.addEventListener('click', event => {
+      const link = event.target.closest('a[href]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (link.target && link.target !== '_self') return;
+      if (link.hasAttribute('download')) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
+      if (!/\.html$|\/$/.test(url.pathname)) return;
+      event.preventDefault();
+      root.classList.add('az-leaving');
+      setTimeout(() => { location.href = url.href; }, 380);
+    });
+    addEventListener('pageshow', event => { if (event.persisted) root.classList.remove('az-leaving'); });
+  }
+
   /* ---------- One animation loop for everything ---------- */
   let running = true;
   function tick(time) {
@@ -238,12 +385,15 @@
     pointer.y = lerp(pointer.y, pointer.ty, .12);
     root.style.setProperty('--mx', `${pointer.x.toFixed(1)}px`);
     root.style.setProperty('--my', `${pointer.y.toFixed(1)}px`);
+    smooth?.raf(time);
     drawStars(time);
     updateParallax();
+    updateGlobe();
+    updateCorridor();
     requestAnimationFrame(tick);
   }
 
-  addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+  addEventListener('scroll', () => { if (!smooth) scrollY = window.scrollY; }, { passive: true });
   addEventListener('resize', () => { viewH = innerHeight; viewW = innerWidth; seedStars(); }, { passive: true });
   doc.addEventListener('visibilitychange', () => {
     running = !doc.hidden;
@@ -251,9 +401,9 @@
   });
 
   /* ---------- The headword carries over from the index to its entry ---------- */
-  for (const link of doc.querySelectorAll('.term-list a, .related-card')) {
+  for (const link of doc.querySelectorAll('.term-list a, .related-card, .az-corridor-card')) {
     link.addEventListener('click', () => {
-      const target = link.querySelector('.related-name') || link;
+      const target = link.querySelector('.related-name, .az-corridor-name') || link;
       target.style.viewTransitionName = 'az-headword';
     });
   }

@@ -14,7 +14,7 @@ const entries = JSON.parse(readFileSync(resolve(root, 'scripts/entries.json'), '
 mkdirSync(resolve(root, 'og'), { recursive: true });
 
 const SITE = { en: 'The Antizionist Glossary', he: 'הגלוסר האנטי־ציוני' };
-const BY = { en: 'by Kile Jones', he: 'מאת קיל ג׳ונס' };
+const BY = { en: 'by Kile Jones', he: 'מאת קייל ג׳ונס' };
 const KIND = { en: 'Glossary Entry', he: 'ערך בגלוסר' };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 

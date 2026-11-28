@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
 const BASE = 'https://kilejones-alt.github.io/TheAntizionistGlossary/';
-const CSS_VERSION = '2026c';
+const CSS_VERSION = '2026d';
 const today = new Date().toISOString().slice(0, 10);
 
 const L = {
@@ -26,7 +26,7 @@ const L = {
     home: 'Home', glossary: 'Glossary A–Z', sep: ' — ', pdf: 'PDF Edition', music: 'Music',
   },
   he: {
-    site: 'הגלוסר האנטי־ציוני', subtitle: 'מדריך עכשווי', author: 'קיל ג׳ונס', authorCite: 'ג׳ונס, קיל', authorApa: 'ג׳ונס, ק׳',
+    site: 'הגלוסר האנטי־ציוני', subtitle: 'מדריך עכשווי', author: 'קייל ג׳ונס', authorCite: 'ג׳ונס, קייל', authorApa: 'ג׳ונס, ק׳',
     entry: 'ערך בגלוסר', survey: 'סקירה היסטורית', updated: 'עודכן לאחרונה', read: n => `${n} דקות קריאה`,
     related: 'מונחים קשורים', cite: 'איך לצטט ערך זה', copy: 'העתקה', copied: 'הועתק',
     home: 'דף הבית', glossary: 'הגלוסר א–ת', sep: ' — ', pdf: 'מהדורת PDF', music: 'מוזיקה',
@@ -357,6 +357,30 @@ for (const page of GENERAL_PAGES) {
     html = tidy(html);
     writeFileSync(resolve(root, file), html);
   }
+}
+
+// The A–Z pages also carry a gallery view: every entry's image hung in a row.
+// It stays hidden until the motion script offers the Index / Gallery switch.
+for (const lang of ['en', 'he']) {
+  const file = fileFor('glossary', lang);
+  let html = read(file);
+  const seen = new Set();
+  const items = [];
+  for (const [, href] of html.matchAll(/<li[^>]*>\s*<a[^>]*href="([a-z0-9-]+\.html)"[^>]*>[\s\S]*?<\/a>/g)) {
+    const target = info[href];
+    if (!target || seen.has(href)) continue;
+    seen.add(href);
+    items.push(target);
+  }
+  const labels = lang === 'he'
+    ? { group: 'תצוגה', index: 'אינדקס', gallery: 'גלריה', corridor: 'גלריית הערכים', hint: 'גררו או גללו' }
+    : { group: 'View', index: 'Index', gallery: 'Gallery', corridor: 'Gallery of entries', hint: 'Drag or scroll' };
+  const cards = items.map((t, i) => `<li><a class="az-corridor-card" href="${t.file}"><span class="az-corridor-num">${String(i + 1).padStart(2, '0')}</span><span class="az-corridor-frame"><img alt="" decoding="async" loading="lazy" draggable="false" src="${t.image.src}" width="960" height="960"/></span><span class="az-corridor-name">${esc(t.name)}</span></a></li>`).join('');
+  const block = `<!-- az:corridor:start --><div class="az-view-toggle" role="group" aria-label="${labels.group}" hidden><button type="button" data-view="index" aria-pressed="true">${labels.index}</button><button type="button" data-view="gallery" aria-pressed="false">${labels.gallery}</button></div>` +
+    `<section class="az-corridor" aria-label="${labels.corridor}" data-lenis-prevent="" hidden><p class="az-corridor-hint" aria-hidden="true">${labels.hint}</p><ol class="az-corridor-track">${cards}</ol></section><!-- az:corridor:end -->`;
+  html = html.replace(/<!-- az:corridor:start -->[\s\S]*?<!-- az:corridor:end -->/g, '');
+  html = html.replace(/(<section class="az-tools">[\s\S]*?<\/section>)/, `$1${block}`);
+  writeFileSync(resolve(root, file), html);
 }
 
 // Sitemap with English/Hebrew alternates and the date each entry last changed.
