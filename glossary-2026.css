@@ -571,3 +571,10 @@ html:root body.glossary-page .az-corridor { background: none !important; border:
 html:root body.glossary-page main section.az-corridor.az-corridor { background: none !important; background-image: none !important; border-radius: 0 !important; padding-inline: 0 !important; }
 html:root body .az-view-toggle { scroll-margin-top: 84px; }
 @media (hover: none) { .az-corridor-hint { display: none; } }
+
+/* 2026-11-28 Kile: Enter button as an oval pill. No glow, no fill. On hover the edge brightens and one band of light sweeps across. */
+html:root body.home.home a.home-enter-button.home-enter-button { position: relative !important; overflow: hidden !important; isolation: isolate; border-radius: 999px !important; padding: 18px 48px !important; background: transparent !important; color: var(--az-ink, #fff) !important; border: 1px solid rgba(255,255,255,.42) !important; box-shadow: none !important; transition: border-color .5s ease, color .5s ease !important; }
+html:root body.home.home a.home-enter-button.home-enter-button::after { content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(100deg, transparent 0%, transparent 34%, rgba(255,255,255,.2) 50%, transparent 66%, transparent 100%); transform: translateX(-120%); }
+html:root body.home.home a.home-enter-button.home-enter-button:hover, html:root body.home.home a.home-enter-button.home-enter-button:focus-visible { background: transparent !important; color: #fff !important; border-color: rgba(255,255,255,.92) !important; box-shadow: none !important; transform: none !important; outline: none !important; }
+html:root body.home.home a.home-enter-button.home-enter-button:hover::after, html:root body.home.home a.home-enter-button.home-enter-button:focus-visible::after { transform: translateX(120%); transition: transform 1.6s cubic-bezier(.45,.05,.3,1); }
+@media (prefers-reduced-motion: reduce) { html:root body.home.home a.home-enter-button.home-enter-button::after { display: none; } }

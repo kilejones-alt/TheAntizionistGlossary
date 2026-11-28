@@ -17,7 +17,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const obsolete = (await caches.keys()).filter(key => key !== cacheName &&
-      (key.startsWith(prefix) || (scope.pathname === '/TheAntizionistGlossary/' && key === 'tag-v286-core')));
+      (key.startsWith(prefix) || (scope.pathname === '/TheAntizionistGlossary/' && key === 'tag-v290-core')));
     await Promise.all(obsolete.map(key => caches.delete(key)));
     await self.clients.claim();
   })());

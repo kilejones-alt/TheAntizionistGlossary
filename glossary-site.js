@@ -11,17 +11,15 @@
   };
 
   function setupNavigation() {
-    for (const nav of all('.nav-links, .gallery-topbar nav:not(.site-nav)')) {
-      if (nav.querySelector('.az-site-link')) continue;
-      const link = create('a', 'site-link-gold az-site-link');
-      link.href = 'https://kilejones.com/';
-      link.textContent = hebrew ? 'קייל ג׳ונס' : 'Kile Jones';
-      const divider = create('span', 'nav-divider');
-      divider.textContent = '|';
-      divider.setAttribute('aria-hidden', 'true');
-      const language = nav.querySelector('.lang-switch');
-      if (language) language.before(link, divider);
-      else nav.append(divider, link);
+    // Kile Jones appears only in the footer of inner pages, never in the top menu or on the homepage.
+    if (!page.body.classList.contains('home')) {
+      const footRow = page.querySelector('.gallery-footer p');
+      if (footRow && !footRow.querySelector('.az-site-link')) {
+        const link = create('a', 'site-link-gold az-site-link');
+        link.href = 'https://kilejones.com/';
+        link.textContent = hebrew ? 'קייל ג׳ונס' : 'Kile Jones';
+        footRow.append(page.createTextNode(' · '), link);
+      }
     }
 
     const here = location.pathname.split('/').pop() || 'index.html';
