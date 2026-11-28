@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
 const BASE = 'https://kilejones-alt.github.io/TheAntizionistGlossary/';
-const CSS_VERSION = '2026b';
+const CSS_VERSION = '2026c';
 const today = new Date().toISOString().slice(0, 10);
 
 const L = {
@@ -251,6 +251,8 @@ function applyFooterPdf(html, lang) {
 }
 
 function tidy(html) {
+  html = html.replace(/<script defer src="gallery-motion\.js[^"]*"><\/script>/g, '');
+  html = html.replace(/(<script defer src="glossary-site\.js[^"]*"><\/script>)/, `$1<script defer src="gallery-motion.js?v=${CSS_VERSION}"></script>`);
   // Inline handlers are blocked by the page's security policy; drop them.
   html = html.replace(/\s+onerror="[^"]*"/g, '');
   html = html.replace(/src="inverted-world-logo-transparent\.png\?v=\d+"/g, 'src="inverted-world-logo-transparent-720.webp" srcset="inverted-world-logo-transparent-480.webp 480w, inverted-world-logo-transparent-720.webp 720w" sizes="(max-width: 760px) 60vw, 440px"');
