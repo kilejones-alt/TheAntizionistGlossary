@@ -19,9 +19,14 @@
       const divider = create('span', 'nav-divider');
       divider.textContent = '|';
       divider.setAttribute('aria-hidden', 'true');
-      const music = nav.querySelector('#music-toggle');
-      if (music) music.before(link, divider);
+      const language = nav.querySelector('.lang-switch');
+      if (language) language.before(link, divider);
       else nav.append(divider, link);
+    }
+
+    const here = location.pathname.split('/').pop() || 'index.html';
+    for (const link of all('.nav-links a, .gallery-topbar nav a, .gallery-footer a')) {
+      if (link.getAttribute('href') === here) link.setAttribute('aria-current', 'page');
     }
 
     const toggle = page.querySelector('.nav-toggle');
@@ -197,7 +202,57 @@
     });
   }
 
+  // "How to cite": with scripts on, show one format at a time with tabs and a copy button.
+  // Without scripts, all three formats stay visible.
+  function setupCitations() {
+    for (const box of all('[data-cite-box]')) {
+      const tabs = all('[role="tab"]', box);
+      const panels = all('[role="tabpanel"]', box);
+      const tablist = box.querySelector('[role="tablist"]');
+      const copy = box.querySelector('.cite-copy');
+      if (!tabs.length || !tablist) continue;
+      let current = 0;
+      const select = (index, focus) => {
+        current = index;
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+        });
+        panels.forEach((panel, i) => { panel.hidden = i !== index; });
+        if (focus) tabs[index].focus();
+        if (copy) copy.textContent = copy.dataset.label;
+      };
+      tablist.hidden = false;
+      box.classList.add('is-enhanced');
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(i, false));
+        tab.addEventListener('keydown', event => {
+          const step = { ArrowRight: hebrew ? -1 : 1, ArrowLeft: hebrew ? 1 : -1, Home: -Infinity, End: Infinity }[event.key];
+          if (step === undefined) return;
+          event.preventDefault();
+          const next = step === -Infinity ? 0 : step === Infinity ? tabs.length - 1 : (current + step + tabs.length) % tabs.length;
+          select(next, true);
+        });
+      });
+      if (copy && navigator.clipboard) {
+        copy.dataset.label = copy.textContent;
+        copy.hidden = false;
+        copy.addEventListener('click', async () => {
+          const text = panels[current].querySelector('[data-cite-text]').textContent.trim();
+          try {
+            await navigator.clipboard.writeText(text);
+            copy.textContent = copy.dataset.copied;
+            copy.classList.add('is-copied');
+            setTimeout(() => { copy.textContent = copy.dataset.label; copy.classList.remove('is-copied'); }, 2200);
+          } catch {}
+        });
+      }
+      select(0, false);
+    }
+  }
+
   setupNavigation();
+  setupCitations();
   setupSearch();
   setupResearchRail();
   setupProgress();
