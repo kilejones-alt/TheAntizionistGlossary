@@ -578,3 +578,8 @@ html:root body.home.home a.home-enter-button.home-enter-button::after { content:
 html:root body.home.home a.home-enter-button.home-enter-button:hover, html:root body.home.home a.home-enter-button.home-enter-button:focus-visible { background: transparent !important; color: #fff !important; border-color: rgba(255,255,255,.92) !important; box-shadow: none !important; transform: none !important; outline: none !important; }
 html:root body.home.home a.home-enter-button.home-enter-button:hover::after, html:root body.home.home a.home-enter-button.home-enter-button:focus-visible::after { transform: translateX(120%); transition: transform 1.6s cubic-bezier(.45,.05,.3,1); }
 @media (prefers-reduced-motion: reduce) { html:root body.home.home a.home-enter-button.home-enter-button::after { display: none; } }
+
+/* 2026-11-28 Hebrew pages: English titles in the side lists and references keep their own reading order, so the period and the year stay at the end of the line. */
+html[dir="rtl"] .reference-record, html[dir="rtl"] .side-orgs li, html[dir="rtl"] .side-reading li, html[dir="rtl"] .resource-list li { unicode-bidi: plaintext; }
+/* Hebrew is never letter-spaced; the wide tracking on English small caps stays on English text only. */
+html:root body :lang(he):not(#az-none):not(#az-none2):not(#az-none3) { letter-spacing: normal !important; }
