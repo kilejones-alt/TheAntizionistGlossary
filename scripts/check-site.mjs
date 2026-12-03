@@ -22,7 +22,6 @@ for (const name of pages) {
     if ((html.match(/<article\b[^>]*\bentry-main\b/gi) || []).length !== 1) failures.push(`${name}: needs exactly one entry article`);
     if (!/<h1\b/i.test(html)) failures.push(`${name}: missing heading`);
     // Shared entry structure, added by scripts/build-site.mjs.
-    if (!/<p class="entry-meta">[\s\S]*?<time datetime="\d{4}-\d{2}-\d{2}">/.test(html)) failures.push(`${name}: missing "Last updated" date (run node scripts/build-site.mjs)`);
     if (!html.includes('data-cite-box')) failures.push(`${name}: missing "How to cite" (run node scripts/build-site.mjs)`);
   }
 

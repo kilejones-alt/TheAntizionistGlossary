@@ -281,7 +281,7 @@ for (const file of entries) {
   const kicker = SURVEYS.has(slug) ? t.survey : t.entry;
   html = html.replace(/<p class="entry-kicker">[\s\S]*?<\/p>/g, '').replace(/<p class="entry-meta">[\s\S]*?<\/p>/g, '');
   html = html.replace(/(<header\b[^>]*\bentry-opening\b[^>]*>)([\s\S]*?<\/h1>)/,
-    `$1<p class="entry-kicker">${kicker}</p>$2<p class="entry-meta"><span>${t.updated} <time datetime="${date}">${formatDate(date, lang)}</time></span><span class="entry-meta-dot" aria-hidden="true">·</span><span>${t.read(minutes)}</span></p>`);
+    `$1<p class="entry-kicker">${kicker}</p>$2`);
 
   const related = (RELATED[slug] || []).map(other => {
     const target = info[fileFor(other, lang)];
@@ -375,7 +375,7 @@ for (const lang of ['en', 'he']) {
   const labels = lang === 'he'
     ? { group: 'תצוגה', index: 'אינדקס', gallery: 'גלריה', corridor: 'גלריית הערכים', hint: 'גררו או גללו' }
     : { group: 'View', index: 'Index', gallery: 'Gallery', corridor: 'Gallery of entries', hint: 'Drag or scroll' };
-  const cards = items.map((t, i) => `<li><a class="az-corridor-card" href="${t.file}"><span class="az-corridor-num">${String(i + 1).padStart(2, '0')}</span><span class="az-corridor-frame"><img alt="" decoding="async" loading="lazy" draggable="false" src="${t.image.src}" width="960" height="960"/></span><span class="az-corridor-name">${esc(t.name)}</span></a></li>`).join('');
+  const cards = items.map((t, i) => `<li><a class="az-corridor-card" href="${t.file}"><span class="az-corridor-frame"><img alt="" decoding="async" loading="lazy" draggable="false" src="${t.image.src}" width="960" height="960"/></span><span class="az-corridor-name">${esc(t.name)}</span></a></li>`).join('');
   const block = `<!-- az:corridor:start --><div class="az-view-toggle" role="group" aria-label="${labels.group}" hidden><button type="button" data-view="index" aria-pressed="true">${labels.index}</button><button type="button" data-view="gallery" aria-pressed="false">${labels.gallery}</button></div>` +
     `<section class="az-corridor" aria-label="${labels.corridor}" data-lenis-prevent="" hidden><p class="az-corridor-hint" aria-hidden="true">${labels.hint}</p><ol class="az-corridor-track">${cards}</ol></section><!-- az:corridor:end -->`;
   html = html.replace(/<!-- az:corridor:start -->[\s\S]*?<!-- az:corridor:end -->/g, '');

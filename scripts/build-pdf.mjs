@@ -45,7 +45,6 @@ function chapter(file, part) {
   const listHtml = (title, items) => items.length ? `<section class="notes"><h3>${title}</h3><ol>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ol></section>` : '';
   return `<article class="entry" id="${anchor(file)}">
   <p class="kicker">${part}</p><h2>${esc(e.name)}</h2>
-  <p class="meta">Last updated ${new Date(e.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</p>
   <figure><img src="${e.image}" alt=""></figure>
   <div class="text">${body}</div>
   ${listHtml('References', references)}${listHtml('Recommended Reading', reading)}
@@ -148,8 +147,6 @@ await page.evaluate(async () => {
 });
 await page.pdf({
   path: resolve(root, 'the-antizionist-glossary.pdf'), preferCSSPageSize: true, printBackground: true, outline: true, tagged: true,
-  displayHeaderFooter: true, headerTemplate: '<span></span>',
-  footerTemplate: '<div style="width:100%;text-align:center;font:7pt Georgia,serif;color:#777;"><span class="pageNumber"></span></div>',
 });
 await browser.close();
 server.close();
